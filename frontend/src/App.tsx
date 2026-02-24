@@ -13,6 +13,7 @@ import Devices from "./pages/Devices";
 import Settings from "./pages/Settings";
 import Profile from "./pages/Profile";
 import DietPlan from "./pages/DietPlan";
+import AiChat from "./pages/AiChat";
 
 export default function App() {
   return (
@@ -108,6 +109,14 @@ export default function App() {
               <Layout>
                 <DietPlan />
               </Layout>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/app/ai-chat"
+          element={
+            <ProtectedRoute>
+              <AiChat />
             </ProtectedRoute>
           }
         />

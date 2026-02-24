@@ -15,6 +15,8 @@ from backend.api import devices, posture, coach, health, iot, users
 from backend.services.injury_predictor import InjuryPredictorService
 from backend.services.iot_simulator import IoTDataStore
 from backend.db.mongo import connect_db, close_db
+from ai_agent import routes as agent_routes
+from ai_agent.db import set_db
 
 # Deployment: comma-separated origins, e.g. https://myapp.com,https://www.myapp.com
 CORS_ORIGINS = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000").strip().split(",")
@@ -23,7 +25,8 @@ FRONTEND_DIST = os.getenv("FRONTEND_DIST", "../frontend/dist").strip()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    await connect_db()
+    db = await connect_db()
+    set_db(db)  # Initialize AI agent database
     InjuryPredictorService.get_instance()
     yield
     IoTDataStore.clear()
@@ -51,6 +54,7 @@ app.include_router(posture.router, prefix="/api/posture", tags=["Posture"])
 app.include_router(coach.router, prefix="/api/coach", tags=["AI Coach"])
 app.include_router(iot.router, prefix="/api/iot", tags=["IoT"])
 app.include_router(users.router, prefix="/api/users", tags=["Users"])
+app.include_router(agent_routes.router, prefix="/api/agent", tags=["AI Agent"])
 
 if os.path.exists("uploads"):
     app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")

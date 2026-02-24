@@ -1,6 +1,6 @@
 """User profile and settings API with MongoDB."""
 import asyncio
-from fastapi import APIRouter, HTTPException, Header
+from fastapi import APIRouter, HTTPException, Header, Depends
 from pydantic import BaseModel
 from typing import Optional
 from pymongo import ReturnDocument
@@ -8,6 +8,19 @@ from pymongo import ReturnDocument
 from backend.db.mongo import get_db
 
 router = APIRouter()
+
+
+async def get_user_email(x_user_email: str = Header(..., alias="X-User-Email")) -> str:
+    """Dependency that extracts user email from header or fails.
+
+    Used by external modules that need a validated email without importing
+    the header logic repeatedly.  Mirrors the pattern used inside this file
+    for other endpoints.
+    """
+    if not x_user_email:
+        raise HTTPException(status_code=401, detail="Unauthorized")
+    return x_user_email
+
 
 
 class UserCreate(BaseModel):
